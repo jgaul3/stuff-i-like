@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stuff i like</title>
+<style>
+  :root {
+    --bg: #15202b;
+    --card: #1e2732;
+    --quote: #243340;
+    --border: #2f3b47;
+    --text: #e7e9ea;
+    --muted: #8899a6;
+    --accent: #1d9bf0;
+    --pink: #f91880;
+    --green: #00ba7c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header.top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(21, 32, 43, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  header.top h1 { margin: 0; font-size: 18px; }
+  header.top input, header.top select, header.top button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font: inherit;
+  }
+  header.top button { cursor: pointer; }
+  header.top button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  header.top button:disabled { opacity: 0.4; cursor: default; }
+  header.top label { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  header.top .stats { color: var(--muted); font-size: 13px; margin-left: auto; }
+  main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 0 12px 80px;
+  }
+  .pager {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+    color: var(--muted);
+  }
+  .pager input {
+    width: 60px;
+    text-align: center;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font: inherit;
+  }
+  .tweet {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .tweet .badge {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .tweet .badge.rt { color: var(--green); }
+  .tweet header.t {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .tweet header.t img.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #333;
+    flex-shrink: 0;
+  }
+  .tweet header.t .who { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .tweet header.t .nick { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tweet header.t .name { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tweet header.t .when { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 0; }
+  .tweet .content { white-space: pre-wrap; word-wrap: break-word; margin-bottom: 10px; }
+  .tweet .content:empty { display: none; }
+  .tweet .content a { color: var(--accent); }
+  .tweet .media {
+    display: grid;
+    gap: 4px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .tweet .media.n1 { grid-template-columns: 1fr; }
+  .tweet .media.n2 { grid-template-columns: 1fr 1fr; }
+  .tweet .media.n3, .tweet .media.n4 { grid-template-columns: 1fr 1fr; }
+  .tweet .media img, .tweet .media video {
+    width: 100%;
+    height: 100%;
+    max-height: 500px;
+    object-fit: cover;
+    background: #000;
+    cursor: pointer;
+  }
+  .tweet .media.n1 img, .tweet .media.n1 video {
+    object-fit: contain;
+    max-height: 600px;
+  }
+  .quoted {
+    border: 1px solid var(--border);
+    background: var(--quote);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .quoted header.t img.avatar { width: 28px; height: 28px; }
+  .quoted .nick { font-size: 14px; }
+  .quoted .content { margin-bottom: 8px; }
+  .quote-missing {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .tweet footer {
+    display: flex;
+    gap: 18px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .tweet footer a { color: inherit; text-decoration: none; }
+  .tweet footer a:hover { color: var(--accent); }
+  .tweet footer .heart { color: var(--pink); }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    cursor: zoom-out;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img, .lightbox video {
+    max-width: 95vw;
+    max-height: 95vh;
+    object-fit: contain;
+  }
+  #status { padding: 24px; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>stuff i like</h1>
+  <input id="filter-author" placeholder="@handle" autocomplete="off" size="14">
+  <input id="filter-q" placeholder="search text…" autocomplete="off" size="20">
+  <label><input id="filter-video" type="checkbox"> video only</label>
+  <span class="stats" id="stats">…</span>
+  <button id="refresh" title="rebuild index from disk">↻</button>
+</header>
+
+<main>
+  <div class="pager" id="pager-top"></div>
+  <div id="feed"></div>
+  <div id="status"></div>
+  <div class="pager" id="pager-bottom"></div>
+</main>
+
+<div class="lightbox" id="lightbox"></div>
+
+<script>
+const feed = document.getElementById("feed");
+const status_ = document.getElementById("status");
+const stats = document.getElementById("stats");
+const lightbox = document.getElementById("lightbox");
+const filterAuthor = document.getElementById("filter-author");
+const filterQ = document.getElementById("filter-q");
+const filterVideo = document.getElementById("filter-video");
+const pagerTop = document.getElementById("pager-top");
+const pagerBot = document.getElementById("pager-bottom");
+
+const PAGE_SIZE = 100;
+let page = 1;
+let pages = 1;
+let total = 0;
+let loading = false;
+
+function fmt(n) {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
+  if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
+  return String(n);
+}
+
+function fmtDate(s) {
+  if (!s) return "";
+  return s.replace(" ", " · ").slice(0, 16);
+}
+
+function escapeHtml(s) {
+  return (s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function linkify(s) {
+  return escapeHtml(s).replace(/https?:\/\/\S+/g, url => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
+}
+
+function mediaHtml(media) {
+  if (!media || !media.length) return "";
+  return `<div class="media n${Math.min(media.length, 4)}">
+    ${media.map(m => m.kind === "video"
+      ? `<video src="${m.url}" controls preload="metadata" data-url="${m.url}" data-kind="video"></video>`
+      : `<img src="${m.url}" loading="lazy" data-url="${m.url}" data-kind="image">`
+    ).join("")}
+  </div>`;
+}
+
+function quotedHtml(q) {
+  if (!q) return "";
+  return `
+    <div class="quoted">
+      <header class="t">
+        <img class="avatar" src="${q.author.avatar}" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div class="who">
+          <span class="nick">${escapeHtml(q.author.nick || q.author.name)}</span>
+          <span class="name">@${escapeHtml(q.author.name)}</span>
+        </div>
+        <span class="when">${fmtDate(q.date)}</span>
+      </header>
+      <div class="content">${linkify(q.content || "")}</div>
+      ${mediaHtml(q.media)}
+    </div>`;
+}
+
+function render(t) {
+  const div = document.createElement("article");
+  div.className = "tweet";
+  let badge = "";
+  if (t.retweet_id) {
+    const rtUser = t.retweeted?.author?.name;
+    badge = `<div class="badge rt">🔁 retweet${rtUser ? ` of @${escapeHtml(rtUser)}` : ""}</div>`;
+  } else if (t.reply_id) {
+    badge = `<div class="badge">↩ replying to ${t.reply_to ? "@" + escapeHtml(t.reply_to) : "thread"}</div>`;
+  }
+  let quoteBlock = "";
+  if (t.quoted) {
+    quoteBlock = quotedHtml(t.quoted);
+  } else if (t.quote_id) {
+    quoteBlock = `<div class="quote-missing">↗ quotes tweet ${t.quote_id} (not in archive)</div>`;
+  }
+  div.innerHTML = `
+    ${badge}
+    <header class="t">
+      <img class="avatar" src="${t.author.avatar}" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div class="who">
+        <span class="nick">${escapeHtml(t.author.nick || t.author.name)}</span>
+        <span class="name">@${escapeHtml(t.author.name)}</span>
+      </div>
+      <span class="when">${fmtDate(t.date)}</span>
+    </header>
+    <div class="content">${linkify(t.content || "")}</div>
+    ${mediaHtml(t.media)}
+    ${quoteBlock}
+    <footer>
+      <span class="heart">♥ ${fmt(t.stats.favorite)}</span>
+      <span>↻ ${fmt(t.stats.retweet)}</span>
+      <span>💬 ${fmt(t.stats.reply)}</span>
+      ${t.stats.view ? `<span>👁 ${fmt(t.stats.view)}</span>` : ""}
+      <a href="${t.url}" target="_blank" rel="noopener" style="margin-left:auto">open ↗</a>
+    </footer>`;
+  return div;
+}
+
+function renderPager(el) {
+  if (pages <= 1) { el.innerHTML = ""; return; }
+  el.innerHTML = `
+    <button data-go="1" ${page === 1 ? "disabled" : ""}>« first</button>
+    <button data-go="${page - 1}" ${page === 1 ? "disabled" : ""}>‹ prev</button>
+    page <input type="number" min="1" max="${pages}" value="${page}"> of ${pages}
+    <button data-go="${page + 1}" ${page === pages ? "disabled" : ""}>next ›</button>
+    <button data-go="${pages}" ${page === pages ? "disabled" : ""}>last »</button>`;
+  el.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => goTo(parseInt(b.dataset.go, 10)));
+  });
+  el.querySelector("input").addEventListener("change", e => {
+    const p = parseInt(e.target.value, 10);
+    if (!isNaN(p)) goTo(p);
+  });
+}
+
+async function load() {
+  if (loading) return;
+  loading = true;
+  status_.textContent = "loading…";
+  const params = new URLSearchParams({ page, page_size: PAGE_SIZE });
+  if (filterAuthor.value.trim()) params.set("author", filterAuthor.value.trim().replace(/^@/, ""));
+  if (filterQ.value.trim()) params.set("q", filterQ.value.trim());
+  if (filterVideo.checked) params.set("has_video", "true");
+  const res = await fetch(`/api/tweets?${params}`);
+  const data = await res.json();
+  total = data.total;
+  pages = data.pages;
+  page = data.page;
+  stats.textContent = `${total} tweet${total === 1 ? "" : "s"}`;
+  feed.innerHTML = "";
+  for (const t of data.tweets) feed.appendChild(render(t));
+  status_.textContent = total === 0 ? "no tweets match" : "";
+  renderPager(pagerTop);
+  renderPager(pagerBot);
+  window.scrollTo({ top: 0, behavior: "instant" });
+  loading = false;
+}
+
+function goTo(p) {
+  if (p < 1 || p > pages || p === page) return;
+  page = p;
+  load();
+}
+
+let filterTimer;
+const onFilter = () => {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => { page = 1; load(); }, 250);
+};
+filterAuthor.addEventListener("input", onFilter);
+filterQ.addEventListener("input", onFilter);
+filterVideo.addEventListener("change", () => { page = 1; load(); });
+
+const refreshBtn = document.getElementById("refresh");
+refreshBtn.addEventListener("click", async () => {
+  refreshBtn.disabled = true;
+  refreshBtn.textContent = "…";
+  try {
+    await fetch("/api/refresh", { method: "POST" });
+    await load();
+  } finally {
+    refreshBtn.disabled = false;
+    refreshBtn.textContent = "↻";
+  }
+});
+
+let lightboxItems = [];
+let lightboxIndex = 0;
+
+function showLightboxAt(i) {
+  if (i < 0 || i >= lightboxItems.length) return;
+  lightboxIndex = i;
+  lightbox.innerHTML = `<img src="${lightboxItems[i].url}">`;
+  lightbox.classList.add("show");
+}
+
+feed.addEventListener("click", e => {
+  const el = e.target.closest("[data-url]");
+  if (!el || el.dataset.kind === "video") return;
+  e.preventDefault();
+  const container = el.closest(".media");
+  lightboxItems = [...container.querySelectorAll('[data-kind="image"]')]
+    .map(x => ({ url: x.dataset.url }));
+  showLightboxAt(lightboxItems.findIndex(x => x.url === el.dataset.url));
+});
+lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
+
+function headerH() {
+  return document.querySelector("header.top").offsetHeight;
+}
+
+function activeTweetIndex(tweets) {
+  const h = headerH();
+  for (let i = tweets.length - 1; i >= 0; i--) {
+    if (tweets[i].getBoundingClientRect().top <= h + 10) return i;
+  }
+  return -1;
+}
+
+function jumpTweet(delta) {
+  const tweets = [...feed.querySelectorAll(".tweet")];
+  if (!tweets.length) return;
+  const active = activeTweetIndex(tweets);
+  const target = Math.max(0, Math.min(tweets.length - 1, active + delta));
+  if (target === active && delta !== 0) return;
+  const t = tweets[target];
+  window.scrollTo({
+    top: t.getBoundingClientRect().top + window.scrollY - headerH() - 8,
+    behavior: "instant",
+  });
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    lightbox.classList.remove("show");
+    return;
+  }
+  if (lightbox.classList.contains("show")) {
+    if (e.key === "ArrowLeft") showLightboxAt(lightboxIndex - 1);
+    else if (e.key === "ArrowRight") showLightboxAt(lightboxIndex + 1);
+    return;
+  }
+  if (document.activeElement.tagName === "INPUT") return;
+  if (e.key === "j") { e.preventDefault(); jumpTweet(1); }
+  else if (e.key === "k") { e.preventDefault(); jumpTweet(-1); }
+});
+
+load();
+</script>
+</body>
+</html>
